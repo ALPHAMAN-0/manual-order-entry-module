@@ -42,7 +42,8 @@ export async function migrate(client: Client): Promise<string[]> {
         await client.query("INSERT INTO schema_migrations (name) VALUES ($1)", [file]);
         await client.query("COMMIT");
       } catch (error) {
-        await client.query("ROLLBACK");
+        // Report the migration error, even if the connection is gone and ROLLBACK fails too.
+        await client.query("ROLLBACK").catch(() => undefined);
         throw error;
       }
     }

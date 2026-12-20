@@ -131,4 +131,21 @@ describe("evaluateDraft", () => {
     expect(evaluateDraft(draftWith({ customer: null }), products).payload).toBeNull();
     expect(evaluateDraft(createDraft(), products).payload).toBeNull();
   });
+
+  it("lists what is still missing, line by line", () => {
+    const draft = draftWith({
+      customer: null,
+      lines: [
+        { key: "l1", productId: 2, quantity: "3" },
+        { key: "l2", productId: null, quantity: "1" },
+      ],
+    });
+    expect(evaluateDraft(draft, products).problems).toEqual([
+      "Select a customer.",
+      "Line 1: Only 2 in stock.",
+      "Line 2: Choose a product.",
+    ]);
+    expect(evaluateDraft(draftWith(), products).problems).toEqual([]);
+    expect(evaluateDraft(draftWith({ paymentStatus: "PARTIAL" }), products).problems).toHaveLength(1);
+  });
 });

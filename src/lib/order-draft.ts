@@ -87,6 +87,8 @@ export interface EvaluatedDraft {
   paid: number;
   due: number;
   paymentError: string | null;
+  /** What the user still has to fix before the order can be saved. */
+  problems: string[];
   /** The request body, or null while the form is incomplete or invalid. */
   payload: CreateOrderInput | null;
 }
@@ -141,7 +143,15 @@ export function evaluateDraft(draft: OrderDraft, products: Product[]): Evaluated
       ? [{ productId: line.product.id, quantity: line.quantity }]
       : [],
   );
-  const isComplete = draft.customer !== null && items.length === lines.length && settlement.ok;
+  const problems = [
+    ...(draft.customer ? [] : ["Select a customer."]),
+    ...lines.flatMap((line, index) => {
+      const problem = line.product ? line.error : "Choose a product.";
+      return problem ? [`Line ${index + 1}: ${problem}`] : [];
+    }),
+    // Without a total there is nothing to compare the paid amount with yet.
+    ...(settlement.ok || totalPaisa === 0 ? [] : [settlement.message]),
+  ];
 
   return {
     lines,
@@ -150,8 +160,9 @@ export function evaluateDraft(draft: OrderDraft, products: Product[]): Evaluated
     paid,
     due,
     paymentError: settlement.ok ? null : settlement.message,
+    problems,
     payload:
-      isComplete && draft.customer
+      problems.length === 0 && draft.customer
         ? {
             customerId: draft.customer.id,
             items,

@@ -11,7 +11,14 @@ export function getPool(): Pool {
     if (!connectionString) {
       throw new Error("DATABASE_URL is not set. Copy .env.example to .env first.");
     }
-    const pool = new Pool({ connectionString, max: 10, connectionTimeoutMillis: 5_000 });
+    const pool = new Pool({
+      connectionString,
+      max: 10,
+      connectionTimeoutMillis: 5_000,
+      // A stuck transaction must not block every later order for the same product.
+      lock_timeout: 5_000,
+      statement_timeout: 15_000,
+    });
     // Without a listener, an idle connection that drops would stop the process.
     pool.on("error", (error) => console.error("Idle database connection failed:", error));
     globalForDb.orderModulePool = pool;
