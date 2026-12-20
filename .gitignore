@@ -1,0 +1,44 @@
+# dependencies
+node_modules/
+
+# testing
+/coverage/
+/test-results/
+/playwright-report/
+/blob-report/
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# environment files: only the example with placeholders is committed
+.env
+.env.*
+*.env
+!.env.example
+
+# keys and credential files
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+credentials.json
+service-account*.json
+client_secret*.json
+token.json
+.npmrc
+
+# tooling and OS
+.vercel
+.claude/
+.DS_Store
+*.log
+
+# the assessment brief is the company's document; its requirements are in docs/
+/PDF/
