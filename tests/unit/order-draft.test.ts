@@ -122,6 +122,12 @@ describe("evaluateDraft", () => {
     expect(result.payload).toBeNull();
   });
 
+  it.each(["1,200", "abc", "10.555"])("explains how to write the amount %j", (paidAmount) => {
+    const result = evaluateDraft(draftWith({ paymentStatus: "PARTIAL", paidAmount }), products);
+    expect(result.paymentError).toBe("Enter the paid amount as a plain number, for example 1200.50.");
+    expect(result.problems).toEqual([result.paymentError]);
+  });
+
   it("shows the whole total as due when unpaid", () => {
     const result = evaluateDraft(draftWith({ paymentStatus: "DUE", paidAmount: "500" }), products);
     expect(result).toMatchObject({ paid: 0, due: 1700, paymentError: null });

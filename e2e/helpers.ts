@@ -27,3 +27,15 @@ export async function fillLine(
   await select.selectOption(value);
   await row.getByLabel("Quantity").fill(String(quantity));
 }
+
+export async function holdRequests(page: Page, url: string): Promise<() => void> {
+  let release = (): void => undefined;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(url, async (route) => {
+    await released;
+    await route.continue();
+  });
+  return release;
+}

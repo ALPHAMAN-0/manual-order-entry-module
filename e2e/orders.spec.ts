@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fillLine, line, resetDatabase, selectCustomer } from "./helpers";
+import { fillLine, holdRequests, line, resetDatabase, selectCustomer } from "./helpers";
 
 test.beforeEach(resetDatabase);
 
@@ -159,4 +159,31 @@ test("fits a phone screen without sideways scrolling", async ({ page, request })
     );
     expect(overflow).toBe(0);
   }
+});
+
+test("the form cannot be changed while the order is being saved", async ({ page }) => {
+  await page.goto("/");
+  await selectCustomer(page, "rahim", "Rahim Uddin");
+  await fillLine(page, 1, "Wireless Mouse", 2);
+  const release = await holdRequests(page, "**/api/orders");
+  await page.getByRole("button", { name: "Save order" }).click();
+  await expect(page.getByRole("button", { name: "Saving…" })).toBeVisible();
+
+  const quantity = line(page, 1).getByLabel("Quantity");
+  await quantity.pressSequentially("5");
+  await expect(quantity).toHaveValue("2");
+  await page.getByRole("button", { name: "+ Create New Customer" }).click({ force: true });
+  await expect(page.getByRole("dialog")).toBeHidden();
+
+  release();
+  await expect(page.getByRole("status")).toContainText("#ORD-1001");
+});
+
+test("the order summary stays on screen while a long order is scrolled", async ({ page }) => {
+  await page.goto("/");
+  const addProduct = page.getByRole("button", { name: "Add product" });
+  for (let count = 0; count < 15; count += 1) await addProduct.click();
+  await page.getByRole("radio", { name: "Full Pay" }).scrollIntoViewIfNeeded();
+  await expect(page.getByTestId("order-total")).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Save order" })).toBeInViewport();
 });
