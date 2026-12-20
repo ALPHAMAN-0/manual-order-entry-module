@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Manual order entry and order listing module for an ERP, built with Next.js, TypeScript and PostgreSQL.",
   "private": true,
+  "type": "module",
   "engines": {
     "node": ">=22"
   },
