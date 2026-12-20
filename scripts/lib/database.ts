@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { Client } from "pg";
+import { withVerifiedTls } from "../../src/lib/database-url";
 
 const MIGRATIONS_DIR = path.join(process.cwd(), "db", "migrations");
 const MIGRATION_LOCK_ID = 72_001;
@@ -9,7 +10,7 @@ export async function withClient<T>(
   connectionString: string,
   run: (client: Client) => Promise<T>,
 ): Promise<T> {
-  const client = new Client({ connectionString });
+  const client = new Client({ connectionString: withVerifiedTls(connectionString) });
   await client.connect();
   try {
     return await run(client);

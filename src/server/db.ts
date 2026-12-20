@@ -1,4 +1,5 @@
 import { Pool, type PoolClient } from "pg";
+import { withVerifiedTls } from "@/lib/database-url";
 
 const globalForDb = globalThis as typeof globalThis & { orderModulePool?: Pool };
 
@@ -9,7 +10,7 @@ export function getPool(): Pool {
       throw new Error("DATABASE_URL is not set. Copy .env.example to .env first.");
     }
     const pool = new Pool({
-      connectionString,
+      connectionString: withVerifiedTls(connectionString),
       max: 10,
       connectionTimeoutMillis: 5_000,
       query_timeout: 20_000,
