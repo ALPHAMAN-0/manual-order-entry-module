@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/products/route";
 import { getPool } from "@/server/db";
-import { useFreshDatabase } from "./helpers";
+import { resetDatabaseBeforeEach } from "./helpers";
 
-useFreshDatabase();
+resetDatabaseBeforeEach();
 afterEach(() => vi.restoreAllMocks());
 
 describe("GET /api/products", () => {

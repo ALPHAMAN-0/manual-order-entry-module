@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { GET, POST } from "@/app/api/customers/route";
-import { get, post, useFreshDatabase } from "./helpers";
+import { get, post, resetDatabaseBeforeEach } from "./helpers";
 
-useFreshDatabase();
+resetDatabaseBeforeEach();
 
 const newCustomer = { name: "Karim Ahmed", phone: "01911000003", address: "Uttara, Dhaka" };
 

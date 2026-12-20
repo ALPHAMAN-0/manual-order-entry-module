@@ -12,7 +12,7 @@ function testDatabaseUrl(): string {
 }
 
 /** Every test starts from the same seeded database. */
-export function useFreshDatabase(): void {
+export function resetDatabaseBeforeEach(): void {
   beforeEach(() => withClient(testDatabaseUrl(), resetData));
   afterAll(() => getPool().end());
 }

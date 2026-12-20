@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { GET, POST } from "@/app/api/orders/route";
-import { get, post, query, stockOf, useFreshDatabase } from "./helpers";
+import { get, post, query, stockOf, resetDatabaseBeforeEach } from "./helpers";
 
-useFreshDatabase();
+resetDatabaseBeforeEach();
 
 // Ids are predictable because every test starts from a freshly seeded database.
 const MOUSE = 1; // 850.00, 10 in stock
