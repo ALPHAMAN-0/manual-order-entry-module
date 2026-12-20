@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
 import { ORDER_SOURCE_LABELS, PAYMENT_METHOD_LABELS } from "@/lib/labels";
 import { formatBDT } from "@/lib/money";
 import type { OrderSummary } from "@/lib/types";
@@ -21,27 +22,18 @@ const COLUMNS = [
   { label: "Due (BDT)", className: "text-right" },
 ] as const;
 
+const TABLE = "block w-full text-sm lg:table";
+const BODY = "block divide-y divide-line lg:table-row-group";
+const ROW = "block px-4 py-3 align-top lg:table-row lg:p-0";
+
 export function OrderTable({ orders }: { orders: OrderSummary[] }) {
   return (
-    <table role="table" className="block w-full text-sm lg:table">
+    <table role="table" className={TABLE}>
       <caption className="sr-only">Saved orders, newest first</caption>
-      <thead role="rowgroup" className="sr-only lg:not-sr-only lg:table-header-group">
-        <tr role="row" className="border-b border-line text-left text-xs text-muted">
-          {COLUMNS.map(({ label, className }) => (
-            <th
-              key={label}
-              role="columnheader"
-              scope="col"
-              className={`px-3 py-3 font-medium whitespace-nowrap first:pl-5 last:pr-5 ${className}`}
-            >
-              {label}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody role="rowgroup" className="block divide-y divide-line lg:table-row-group">
+      <TableHead />
+      <tbody role="rowgroup" className={BODY}>
         {orders.map((order) => (
-          <tr key={order.id} role="row" className="block px-4 py-3 align-top lg:table-row lg:p-0">
+          <tr key={order.id} role="row" className={ROW}>
             <Cell label="Order ID">
               <span className="font-semibold whitespace-nowrap tabular-nums">{order.orderCode}</span>{" "}
               <span className="inline-block rounded border border-line bg-canvas px-1.5 py-0.5 text-xs whitespace-nowrap text-muted">
@@ -81,6 +73,68 @@ export function OrderTable({ orders }: { orders: OrderSummary[] }) {
         ))}
       </tbody>
     </table>
+  );
+}
+
+export function OrderTableSkeleton() {
+  return (
+    <SkeletonGroup label="Loading orders…" testId="orders-skeleton">
+      <table className={TABLE}>
+        <TableHead />
+        <tbody className={BODY}>
+          {Array.from({ length: 8 }, (_, index) => (
+            <tr key={index} className={index < 3 ? ROW : `${ROW} max-lg:hidden`}>
+              <Cell label="Order ID">
+                <Skeleton className="ml-auto h-5 w-36 lg:ml-0" />
+                <Skeleton className="mt-1 ml-auto h-3.5 w-28 lg:ml-0" />
+              </Cell>
+              <Cell label="Customer">
+                <Skeleton className="ml-auto h-4 w-28 lg:ml-0" />
+                <Skeleton className="mt-1.5 ml-auto h-4 w-24 lg:ml-0" />
+              </Cell>
+              <Cell label="Products">
+                <Skeleton className="ml-auto h-4 w-40 lg:ml-0" />
+              </Cell>
+              <Cell label="Quantity" numeric>
+                <Skeleton className="ml-auto h-4 w-6" />
+              </Cell>
+              <Cell label="Total (BDT)" numeric>
+                <Skeleton className="ml-auto h-4 w-20" />
+              </Cell>
+              <Cell label="Payment">
+                <Skeleton className="ml-auto h-5 w-14 lg:ml-0" />
+                <Skeleton className="mt-1 ml-auto h-4 w-20 lg:ml-0" />
+              </Cell>
+              <Cell label="Paid (BDT)" numeric>
+                <Skeleton className="ml-auto h-4 w-20" />
+              </Cell>
+              <Cell label="Due (BDT)" numeric>
+                <Skeleton className="ml-auto h-4 w-20" />
+              </Cell>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </SkeletonGroup>
+  );
+}
+
+function TableHead() {
+  return (
+    <thead role="rowgroup" className="sr-only lg:not-sr-only lg:table-header-group">
+      <tr role="row" className="border-b border-line text-left text-xs text-muted">
+        {COLUMNS.map(({ label, className }) => (
+          <th
+            key={label}
+            role="columnheader"
+            scope="col"
+            className={`px-3 py-3 font-medium whitespace-nowrap first:pl-5 last:pr-5 ${className}`}
+          >
+            {label}
+          </th>
+        ))}
+      </tr>
+    </thead>
   );
 }
 

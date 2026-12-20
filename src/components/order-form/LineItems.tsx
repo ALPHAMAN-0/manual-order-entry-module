@@ -1,5 +1,6 @@
-import type { Dispatch } from "react";
+import type { Dispatch, ReactNode } from "react";
 import { controlClass, Field } from "@/components/ui/Field";
+import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
 import { formatBDT } from "@/lib/money";
 import type { DraftAction, DraftLine, EvaluatedLine } from "@/lib/order-draft";
 import type { Product } from "@/lib/types";
@@ -12,21 +13,13 @@ interface LineItemsProps {
 }
 
 const ROW_GRID = "md:grid-cols-[minmax(0,1fr)_5.75rem_6.5rem_5.5rem_7.5rem_2.5rem] md:gap-3";
+const ROW = `grid grid-cols-2 items-start gap-x-4 gap-y-3 py-4 first:pt-0 md:py-1.5 ${ROW_GRID}`;
 const CELL_LABEL = "mb-1 block text-xs font-medium text-muted md:sr-only";
 
 export function LineItems({ lines, evaluated, products, dispatch }: LineItemsProps) {
   return (
     <div>
-      <div
-        aria-hidden
-        className={`hidden pb-2 text-xs font-medium text-muted md:grid ${ROW_GRID}`}
-      >
-        <span>Product</span>
-        <span className="text-right">Available stock</span>
-        <span className="text-right">Unit price (BDT)</span>
-        <span>Quantity</span>
-        <span className="text-right">Subtotal (BDT)</span>
-      </div>
+      <ColumnTitles />
       <div className="divide-y divide-line md:divide-y-0">
         {lines.map((line, index) => {
           const result = evaluated[index];
@@ -51,6 +44,52 @@ export function LineItems({ lines, evaluated, products, dispatch }: LineItemsPro
   );
 }
 
+export function LineItemsSkeleton() {
+  return (
+    <SkeletonGroup label="Loading products…" testId="products-skeleton">
+      <ColumnTitles />
+      <div>
+        <div className={ROW}>
+          <div className="col-span-2 md:col-span-1">
+            <span className={CELL_LABEL}>Product</span>
+            <Skeleton className="h-10" />
+          </div>
+          <ReadOnlyCell label="Available stock">
+            <Skeleton className="h-4 w-8" />
+          </ReadOnlyCell>
+          <ReadOnlyCell label="Unit price (BDT)">
+            <Skeleton className="h-4 w-20" />
+          </ReadOnlyCell>
+          <div>
+            <span className={CELL_LABEL}>Quantity</span>
+            <Skeleton className="h-10" />
+          </div>
+          <ReadOnlyCell label="Line subtotal (BDT)">
+            <Skeleton className="h-4 w-20" />
+          </ReadOnlyCell>
+          <Skeleton className="col-span-2 h-10 md:col-span-1" />
+        </div>
+      </div>
+      <Skeleton className="mt-3 h-10 w-32" />
+    </SkeletonGroup>
+  );
+}
+
+function ColumnTitles() {
+  return (
+    <div
+      aria-hidden
+      className={`hidden pb-2 text-xs font-medium text-muted md:grid ${ROW_GRID}`}
+    >
+      <span>Product</span>
+      <span className="text-right">Available stock</span>
+      <span className="text-right">Unit price (BDT)</span>
+      <span>Quantity</span>
+      <span className="text-right">Subtotal (BDT)</span>
+    </div>
+  );
+}
+
 interface LineRowProps {
   number: number;
   line: DraftLine;
@@ -66,7 +105,7 @@ function LineRow({ number, line, result, products, usedElsewhere, dispatch }: Li
     <div
       role="group"
       aria-label={`Line ${number}`}
-      className={`grid grid-cols-2 items-start gap-x-4 gap-y-3 py-4 first:pt-0 md:py-1.5 ${ROW_GRID}`}
+      className={ROW}
     >
       <div className="col-span-2 md:col-span-1">
         <Field label="Product" labelClassName={CELL_LABEL}>
@@ -150,9 +189,9 @@ function stockNote(product: Product, isUsedElsewhere: boolean): string {
 
 interface ReadOnlyCellProps {
   label: string;
-  testId: string;
+  testId?: string;
   strong?: boolean;
-  children: string | number;
+  children: ReactNode;
 }
 
 function ReadOnlyCell({ label, testId, strong = false, children }: ReadOnlyCellProps) {

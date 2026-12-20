@@ -9,10 +9,7 @@ interface OrderTotalsProps {
 
 export function OrderTotals({ evaluated, isSaving }: OrderTotalsProps) {
   return (
-    <section
-      aria-label="Order summary"
-      className="rounded-lg border border-line bg-white p-5 lg:sticky lg:top-6"
-    >
+    <section aria-label="Order summary" className="rounded-lg border border-line bg-white p-5">
       <dl className="space-y-3 text-sm tabular-nums">
         <div className="flex justify-between gap-4">
           <dt className="text-muted">Total quantity</dt>

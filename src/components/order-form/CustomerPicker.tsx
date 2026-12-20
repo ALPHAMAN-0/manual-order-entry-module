@@ -4,7 +4,10 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useApi } from "@/client/use-api";
 import { Button } from "@/components/ui/Button";
 import { controlClass } from "@/components/ui/Field";
+import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
 import type { Customer } from "@/lib/types";
+
+const TYPING_DELAY = 200;
 
 interface CustomerPickerProps {
   customer: Customer | null;
@@ -51,7 +54,7 @@ function CustomerSearch({ autoFocus, onSelect }: CustomerSearchProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const path = isOpen ? `/api/customers?search=${encodeURIComponent(text)}` : null;
-  const { data, error, isLoading, reload } = useApi<Customer[]>(path, 200);
+  const { data, error, isLoading, reload } = useApi<Customer[]>(path, text ? TYPING_DELAY : 0);
 
   const customers = error ? [] : (data ?? []);
   const activeCustomer = isOpen ? customers[activeIndex] : undefined;
@@ -135,7 +138,14 @@ function CustomerSearch({ autoFocus, onSelect }: CustomerSearchProps) {
           </ul>
           <div aria-live="polite">
             {isLoading && customers.length === 0 ? (
-              <p className="px-3 py-2 text-muted">Loading customers…</p>
+              <SkeletonGroup label="Loading customers…" testId="customers-skeleton">
+                {["w-28", "w-36", "w-24"].map((width) => (
+                  <div key={width} className="flex justify-between gap-x-4 px-3 py-2.5">
+                    <Skeleton className={`h-4 ${width}`} />
+                    <Skeleton className="h-4 w-24" />
+                  </div>
+                ))}
+              </SkeletonGroup>
             ) : null}
             {error ? (
               <p className="px-3 py-2 text-red-700">

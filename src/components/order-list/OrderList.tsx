@@ -8,20 +8,30 @@ import { ErrorAlert } from "@/components/ui/ErrorAlert";
 import { controlClass, Field } from "@/components/ui/Field";
 import { PAYMENT_STATUS_LABELS } from "@/lib/labels";
 import { PAYMENT_STATUSES, type OrderSummary } from "@/lib/types";
-import { OrderTable } from "./OrderTable";
+import { OrderTable, OrderTableSkeleton } from "./OrderTable";
+
+const TYPING_DELAY = 200;
+
+const ALL_ORDERS = { search: "", paymentStatus: "", page: 1 };
 
 export function OrderList() {
-  const [search, setSearch] = useState("");
-  const [paymentStatus, setPaymentStatus] = useState("");
-  const [page, setPage] = useState(1);
+  const [filter, setFilter] = useState(ALL_ORDERS);
+  const [delay, setDelay] = useState(0);
+  const { search, paymentStatus, page } = filter;
 
   const query = new URLSearchParams({ search, paymentStatus, page: String(page) });
   const { data: orders, meta, error, isLoading, reload } = useApi<OrderSummary[]>(
     `/api/orders?${query}`,
-    200,
+    delay,
   );
   const isFiltered = search.trim() !== "" || paymentStatus !== "";
   const pageCount = meta ? Math.max(1, Math.ceil(meta.total / meta.pageSize)) : 1;
+  const showSkeleton = isLoading && (!orders || (orders.length === 0 && !isFiltered));
+
+  function changeFilter(patch: Partial<typeof ALL_ORDERS>, wait = 0): void {
+    setFilter((current) => ({ ...current, page: 1, ...patch }));
+    setDelay(wait);
+  }
 
   return (
     <div className="rounded-lg border border-line bg-white">
@@ -35,10 +45,7 @@ export function OrderList() {
               placeholder="Order ID, customer name or phone number"
               className={controlClass}
               value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
+              onChange={(event) => changeFilter({ search: event.target.value }, TYPING_DELAY)}
             />
           )}
         </Field>
@@ -48,10 +55,7 @@ export function OrderList() {
               {...control}
               className={controlClass}
               value={paymentStatus}
-              onChange={(event) => {
-                setPaymentStatus(event.target.value);
-                setPage(1);
-              }}
+              onChange={(event) => changeFilter({ paymentStatus: event.target.value })}
             >
               <option value="">All</option>
               {PAYMENT_STATUSES.map((status) => (
@@ -69,8 +73,8 @@ export function OrderList() {
           <ErrorAlert onRetry={reload}>{error}</ErrorAlert>
         </div>
       ) : null}
-      {!orders && isLoading ? <p className="p-5 text-sm text-muted">Loading orders…</p> : null}
-      {orders && !error ? (
+      {showSkeleton ? <OrderTableSkeleton /> : null}
+      {orders && !error && !showSkeleton ? (
         <div aria-busy={isLoading} className={isLoading ? "opacity-60" : undefined}>
           {orders.length > 0 ? (
             <OrderTable orders={orders} />
@@ -98,10 +102,10 @@ export function OrderList() {
           </p>
           {pageCount > 1 ? (
             <div className="flex gap-2">
-              <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              <Button disabled={page <= 1} onClick={() => changeFilter({ page: page - 1 })}>
                 Previous
               </Button>
-              <Button disabled={page >= pageCount} onClick={() => setPage(page + 1)}>
+              <Button disabled={page >= pageCount} onClick={() => changeFilter({ page: page + 1 })}>
                 Next
               </Button>
             </div>

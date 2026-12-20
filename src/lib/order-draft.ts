@@ -28,6 +28,8 @@ export type DraftAction =
     }
   | { type: "reset" };
 
+const AMOUNT_FORMAT = "Enter the paid amount as a plain number, for example 1200.50.";
+
 let lastLineKey = 0;
 
 function createLine(): DraftLine {
@@ -129,6 +131,10 @@ export function evaluateDraft(draft: OrderDraft, products: Product[]): Evaluated
     paidPaisa:
       draft.paymentStatus === "PARTIAL" && typedAmount !== null ? toPaisa(typedAmount) : undefined,
   });
+  const isUnreadable =
+    draft.paymentStatus === "PARTIAL" && draft.paidAmount.trim() !== "" && typedAmount === null;
+  const settlementError = settlement.ok ? null : settlement.message;
+  const paymentError = isUnreadable ? AMOUNT_FORMAT : settlementError;
   const paid = settlement.ok ? fromPaisa(settlement.paidPaisa) : 0;
   const due = settlement.ok ? fromPaisa(settlement.duePaisa) : fromPaisa(totalPaisa);
 
@@ -143,7 +149,7 @@ export function evaluateDraft(draft: OrderDraft, products: Product[]): Evaluated
       const problem = line.product ? line.error : "Choose a product.";
       return problem ? [`Line ${index + 1}: ${problem}`] : [];
     }),
-    ...(settlement.ok || totalPaisa === 0 ? [] : [settlement.message]),
+    ...(paymentError && totalPaisa > 0 ? [paymentError] : []),
   ];
 
   return {
@@ -152,7 +158,7 @@ export function evaluateDraft(draft: OrderDraft, products: Product[]): Evaluated
     total: fromPaisa(totalPaisa),
     paid,
     due,
-    paymentError: settlement.ok ? null : settlement.message,
+    paymentError,
     problems,
     payload:
       problems.length === 0 && draft.customer

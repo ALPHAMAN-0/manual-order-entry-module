@@ -4,10 +4,37 @@
   --color-canvas: #f3f5f8;
   --color-line: #d5dae1;
   --color-control: #7d8896;
+  --color-skeleton: #e2e6ec;
   --color-ink: #17202e;
   --color-muted: #536071;
   --color-accent: #1e40af;
   --color-accent-strong: #1e3a8a;
+}
+
+@utility skeleton {
+  border-radius: 0.25rem;
+  background: linear-gradient(
+      100deg,
+      var(--color-skeleton) 40%,
+      var(--color-canvas) 50%,
+      var(--color-skeleton) 60%
+    )
+    0 0 / 200% 100%;
+  animation: skeleton-shimmer 1.6s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    background: var(--color-skeleton);
+    animation: none;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
 }
 
 body {

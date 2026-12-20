@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useReducer, useState, type SyntheticEvent } from "react";
+import { useReducer, useState, type Dispatch, type SyntheticEvent } from "react";
 import { apiPost, errorMessage } from "@/client/api";
 import { useApi } from "@/client/use-api";
 import { Button } from "@/components/ui/Button";
 import { ErrorAlert } from "@/components/ui/ErrorAlert";
 import { Panel } from "@/components/ui/Panel";
-import { createDraft, draftReducer, evaluateDraft } from "@/lib/order-draft";
+import { createDraft, draftReducer, evaluateDraft, type DraftAction } from "@/lib/order-draft";
 import type { OrderSummary, Product } from "@/lib/types";
 import { CreateCustomerDialog } from "./CreateCustomerDialog";
 import { CustomerPicker } from "./CustomerPicker";
-import { LineItems } from "./LineItems";
+import { LineItems, LineItemsSkeleton } from "./LineItems";
 import { OrderTotals } from "./OrderTotals";
 import { PaymentFields } from "./PaymentFields";
 
@@ -25,6 +25,10 @@ export function OrderForm() {
   const [savedOrder, setSavedOrder] = useState<OrderSummary | null>(null);
 
   const evaluated = evaluateDraft(draft, products.data ?? []);
+
+  const edit: Dispatch<DraftAction> = (action) => {
+    if (!isSaving) dispatch(action);
+  };
 
   async function save(event: SyntheticEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -66,14 +70,18 @@ export function OrderForm() {
         noValidate
         className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]"
       >
-        <div className="space-y-5">
+        <div aria-busy={isSaving} className={`space-y-5 ${isSaving ? "opacity-60" : ""}`}>
           <Panel
             title="Customer"
-            action={<Button onClick={() => setIsDialogOpen(true)}>+ Create New Customer</Button>}
+            action={
+              <Button aria-disabled={isSaving} onClick={() => setIsDialogOpen(!isSaving)}>
+                + Create New Customer
+              </Button>
+            }
           >
             <CustomerPicker
               customer={draft.customer}
-              onSelect={(customer) => dispatch({ type: "customerSelected", customer })}
+              onSelect={(customer) => edit({ type: "customerSelected", customer })}
             />
           </Panel>
 
@@ -89,16 +97,14 @@ export function OrderForm() {
                   lines={draft.lines}
                   evaluated={evaluated.lines}
                   products={products.data}
-                  dispatch={dispatch}
+                  dispatch={edit}
                 />
-                <Button className="mt-3" onClick={() => dispatch({ type: "lineAdded" })}>
+                <Button className="mt-3" onClick={() => edit({ type: "lineAdded" })}>
                   Add product
                 </Button>
               </>
             ) : null}
-            {products.isLoading && !products.data ? (
-              <p className="text-sm text-muted">Loading products…</p>
-            ) : null}
+            {products.isLoading && !products.data ? <LineItemsSkeleton /> : null}
           </Panel>
 
           <Panel title="Payment">
@@ -106,12 +112,12 @@ export function OrderForm() {
               draft={draft}
               evaluated={evaluated}
               showErrors={hasTriedToSave}
-              dispatch={dispatch}
+              dispatch={edit}
             />
           </Panel>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4 lg:sticky lg:top-6">
           <OrderTotals evaluated={evaluated} isSaving={isSaving} />
           {saveError ? <ErrorAlert>{saveError}</ErrorAlert> : null}
           {hasTriedToSave && evaluated.problems.length > 0 ? (
