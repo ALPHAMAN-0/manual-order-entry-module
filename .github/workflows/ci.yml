@@ -45,3 +45,20 @@ jobs:
       - run: npm run test:coverage
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose up -d --build
+      - name: Wait until the app is healthy
+        run: |
+          timeout 90 sh -c 'until docker compose ps app | grep -q "(healthy)"; do sleep 1; done'
+      - name: Check the pages and the demo orders
+        run: |
+          curl -fsS -o /dev/null http://localhost:3000/
+          curl -fsS http://localhost:3000/api/orders | grep -q ORD-1001
+      - if: failure()
+        run: docker compose logs
