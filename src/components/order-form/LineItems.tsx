@@ -11,7 +11,7 @@ interface LineItemsProps {
   dispatch: Dispatch<DraftAction>;
 }
 
-const ROW_GRID = "md:grid-cols-[minmax(0,1fr)_4.5rem_6.5rem_5.5rem_7.5rem_2.5rem] md:gap-3";
+const ROW_GRID = "md:grid-cols-[minmax(0,1fr)_5.75rem_6.5rem_5.5rem_7.5rem_2.5rem] md:gap-3";
 const CELL_LABEL = "mb-1 block text-xs font-medium text-muted md:sr-only";
 
 export function LineItems({ lines, evaluated, products, dispatch }: LineItemsProps) {
@@ -22,7 +22,7 @@ export function LineItems({ lines, evaluated, products, dispatch }: LineItemsPro
         className={`hidden pb-2 text-xs font-medium text-muted md:grid ${ROW_GRID}`}
       >
         <span>Product</span>
-        <span className="text-right">In stock</span>
+        <span className="text-right">Available stock</span>
         <span className="text-right">Unit price (BDT)</span>
         <span>Quantity</span>
         <span className="text-right">Subtotal (BDT)</span>

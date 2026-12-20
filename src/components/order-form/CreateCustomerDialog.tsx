@@ -56,6 +56,10 @@ export function CreateCustomerDialog({ onCreated, onClose }: CreateCustomerDialo
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
+      onCancel={(event) => {
+        // Escape cannot undo a save that has already been sent.
+        if (isSaving) event.preventDefault();
+      }}
       onClose={onClose}
       className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-line bg-white p-0 text-ink shadow-xl backdrop:bg-ink/50"
     >
@@ -103,8 +107,10 @@ export function CreateCustomerDialog({ onCreated, onClose }: CreateCustomerDialo
           )}
         </Field>
         <div className="flex justify-end gap-2 pt-1">
-          <Button onClick={() => dialogRef.current?.close()}>Cancel</Button>
-          <Button type="submit" variant="primary" disabled={isSaving}>
+          <Button disabled={isSaving} onClick={() => dialogRef.current?.close()}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" aria-disabled={isSaving}>
             {isSaving ? "Saving…" : "Save customer"}
           </Button>
         </div>

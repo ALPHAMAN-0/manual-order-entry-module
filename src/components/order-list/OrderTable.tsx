@@ -98,12 +98,12 @@ function Cell({ label, numeric = false, children }: CellProps) {
   return (
     <td
       role="cell"
-      className={`flex justify-between gap-4 py-1 lg:table-cell lg:px-3 lg:py-3 lg:first:pl-5 lg:last:pr-5 ${numeric ? "whitespace-nowrap tabular-nums lg:text-right" : ""}`}
+      className={`flex justify-between gap-4 py-1 lg:table-cell lg:px-3 lg:py-3 lg:first:pl-5 lg:last:pr-5 ${numeric ? "whitespace-nowrap tabular-nums" : ""}`}
     >
       <span aria-hidden className="shrink-0 text-muted lg:hidden">
         {label}
       </span>
-      <div className="min-w-0 text-right lg:text-inherit">{children}</div>
+      <div className={`min-w-0 text-right ${numeric ? "" : "lg:text-left"}`}>{children}</div>
     </td>
   );
 }

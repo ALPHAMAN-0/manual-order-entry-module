@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 
 export const controlClass =
-  "block min-h-10 w-full rounded-md border border-control bg-white px-3 py-2 text-base text-ink placeholder:text-muted read-only:border-line read-only:bg-canvas aria-invalid:border-red-700 sm:text-sm";
+  "block min-h-10 w-full rounded-md border border-control bg-white px-3 py-2 text-base text-ink placeholder:text-muted aria-invalid:border-red-700 sm:text-sm";
 
 interface ControlProps {
   id: string;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useApi } from "@/client/use-api";
 import { Button } from "@/components/ui/Button";
 import { controlClass } from "@/components/ui/Field";
@@ -54,8 +54,14 @@ function CustomerSearch({ autoFocus, onSelect }: CustomerSearchProps) {
   const path = isOpen ? `/api/customers?search=${encodeURIComponent(text)}` : null;
   const { data, error, isLoading, reload } = useApi<Customer[]>(path, 200);
 
-  const customers = data ?? [];
+  // After an error, the older results no longer match the search text.
+  const customers = error ? [] : (data ?? []);
   const activeCustomer = isOpen ? customers[activeIndex] : undefined;
+
+  const activeOptionRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    activeOptionRef.current?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex]);
 
   function handleKeyDown(event: KeyboardEvent): void {
     switch (event.key) {
@@ -118,6 +124,7 @@ function CustomerSearch({ autoFocus, onSelect }: CustomerSearchProps) {
             {customers.map((customer, index) => (
               <li
                 key={customer.id}
+                ref={index === activeIndex ? activeOptionRef : undefined}
                 id={`${id}-${customer.id}`}
                 role="option"
                 aria-selected={index === activeIndex}

@@ -70,7 +70,7 @@ export function PaymentFields({ draft, evaluated, showErrors, dispatch }: Paymen
             autoComplete="off"
             readOnly={!isPartial}
             placeholder={isPartial ? "0.00" : undefined}
-            className={`${controlClass} tabular-nums`}
+            className={`${controlClass} tabular-nums read-only:border-line read-only:bg-canvas`}
             value={isPartial ? draft.paidAmount : evaluated.paid.toFixed(2)}
             onChange={(event) =>
               dispatch({ type: "paymentChanged", patch: { paidAmount: event.target.value } })

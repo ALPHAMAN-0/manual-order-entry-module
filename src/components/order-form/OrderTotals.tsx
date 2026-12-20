@@ -33,7 +33,7 @@ export function OrderTotals({ evaluated, isSaving }: OrderTotalsProps) {
           </dd>
         </div>
       </dl>
-      <Button type="submit" variant="primary" disabled={isSaving} className="mt-5 w-full">
+      <Button type="submit" variant="primary" aria-disabled={isSaving} className="mt-5 w-full">
         {isSaving ? "Saving…" : "Save order"}
       </Button>
     </section>
