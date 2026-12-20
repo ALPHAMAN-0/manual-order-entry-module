@@ -1,4 +1,4 @@
-import type { Pool, PoolClient } from "pg";
+import type { ClientBase } from "pg";
 import { fromPaisa, toPaisa } from "@/lib/money";
 import { settlePayment } from "@/lib/payment";
 import type { CreateOrderInput, ListOrdersInput } from "@/lib/schemas";
@@ -49,52 +49,54 @@ interface OrderSummaryRow {
 const toNumeric = (paisa: number): string => fromPaisa(paisa).toFixed(2);
 
 export async function createOrder(input: CreateOrderInput): Promise<OrderSummary> {
-  return withTransaction(async (client) => {
-    await assertCustomerExists(client, input.customerId);
-    const lines = await lockAndPriceLines(client, input.items);
-
-    const totalPaisa = lines.reduce((sum, line) => sum + line.subtotalPaisa, 0);
-    const settlement = settlePayment({
-      status: input.paymentStatus,
-      totalPaisa,
-      paidPaisa: input.paidAmount === undefined ? undefined : toPaisa(input.paidAmount),
-    });
-    if (!settlement.ok) {
-      throw new AppError(400, "INVALID_PAYMENT", settlement.message, {
-        fields: { paidAmount: settlement.message },
-      });
-    }
-
-    const { rows } = await client.query<{ id: number }>(
-      `INSERT INTO orders
-         (customer_id, payment_status, payment_method, total_amount, paid_amount, due_amount)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING id`,
-      [
-        input.customerId,
-        input.paymentStatus,
-        input.paymentMethod,
-        toNumeric(totalPaisa),
-        toNumeric(settlement.paidPaisa),
-        toNumeric(settlement.duePaisa),
-      ],
-    );
-    const orderId = rows[0]?.id;
-    if (orderId === undefined) throw new Error("INSERT INTO orders returned no row");
-
-    await insertLines(client, orderId, lines);
-    await deductStock(client, lines);
-    return getOrderSummary(client, orderId);
-  });
+  return withTransaction((client) => placeOrder(client, input));
 }
 
-async function assertCustomerExists(client: PoolClient, customerId: number): Promise<void> {
+export async function placeOrder(client: ClientBase, input: CreateOrderInput): Promise<OrderSummary> {
+  await assertCustomerExists(client, input.customerId);
+  const lines = await lockAndPriceLines(client, input.items);
+
+  const totalPaisa = lines.reduce((sum, line) => sum + line.subtotalPaisa, 0);
+  const settlement = settlePayment({
+    status: input.paymentStatus,
+    totalPaisa,
+    paidPaisa: input.paidAmount === undefined ? undefined : toPaisa(input.paidAmount),
+  });
+  if (!settlement.ok) {
+    throw new AppError(400, "INVALID_PAYMENT", settlement.message, {
+      fields: { paidAmount: settlement.message },
+    });
+  }
+
+  const { rows } = await client.query<{ id: number }>(
+    `INSERT INTO orders
+       (customer_id, payment_status, payment_method, total_amount, paid_amount, due_amount)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING id`,
+    [
+      input.customerId,
+      input.paymentStatus,
+      input.paymentMethod,
+      toNumeric(totalPaisa),
+      toNumeric(settlement.paidPaisa),
+      toNumeric(settlement.duePaisa),
+    ],
+  );
+  const orderId = rows[0]?.id;
+  if (orderId === undefined) throw new Error("INSERT INTO orders returned no row");
+
+  await insertLines(client, orderId, lines);
+  await deductStock(client, lines);
+  return getOrderSummary(client, orderId);
+}
+
+async function assertCustomerExists(client: ClientBase, customerId: number): Promise<void> {
   const { rowCount } = await client.query("SELECT 1 FROM customers WHERE id = $1", [customerId]);
   if (!rowCount) throw new AppError(404, "CUSTOMER_NOT_FOUND", "This customer does not exist.");
 }
 
 async function lockAndPriceLines(
-  client: PoolClient,
+  client: ClientBase,
   items: CreateOrderInput["items"],
 ): Promise<OrderLine[]> {
   const quantities = new Map<number, number>();
@@ -140,7 +142,7 @@ async function lockAndPriceLines(
   return lines;
 }
 
-async function insertLines(client: PoolClient, orderId: number, lines: OrderLine[]): Promise<void> {
+async function insertLines(client: ClientBase, orderId: number, lines: OrderLine[]): Promise<void> {
   await client.query(
     `INSERT INTO order_items
        (order_id, line_no, product_id, product_sku, product_title, unit_price, quantity, line_subtotal)
@@ -160,7 +162,7 @@ async function insertLines(client: PoolClient, orderId: number, lines: OrderLine
   );
 }
 
-async function deductStock(client: PoolClient, lines: OrderLine[]): Promise<void> {
+async function deductStock(client: ClientBase, lines: OrderLine[]): Promise<void> {
   await client.query(
     `UPDATE products
         SET stock = stock - ordered.quantity
@@ -203,7 +205,7 @@ function toSummary(row: OrderSummaryRow): OrderSummary {
   };
 }
 
-async function getOrderSummary(client: Pool | PoolClient, orderId: number): Promise<OrderSummary> {
+async function getOrderSummary(client: ClientBase, orderId: number): Promise<OrderSummary> {
   const { rows } = await client.query<OrderSummaryRow>(`${SELECT_SUMMARY} WHERE o.id = $1`, [orderId]);
   const [row] = rows;
   if (!row) throw new Error(`Order ${orderId} was not found after saving it`);
