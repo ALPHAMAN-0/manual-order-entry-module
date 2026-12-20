@@ -46,7 +46,6 @@ export function PaymentFields({ draft, evaluated, showErrors, dispatch }: Paymen
             onChange={(event) =>
               dispatch({
                 type: "paymentChanged",
-                // The options below are exactly the PaymentMethod values.
                 patch: { paymentMethod: event.target.value as PaymentMethod },
               })
             }

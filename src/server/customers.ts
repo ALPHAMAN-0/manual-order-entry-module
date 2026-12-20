@@ -20,7 +20,6 @@ export async function searchCustomers(search: string): Promise<Customer[]> {
 }
 
 export async function createCustomer(input: CreateCustomerInput): Promise<Customer> {
-  // The UNIQUE constraint decides, so two requests at the same moment cannot both succeed.
   const { rows } = await getPool().query<Customer>(
     `INSERT INTO customers (name, phone, address)
      VALUES ($1, $2, $3)

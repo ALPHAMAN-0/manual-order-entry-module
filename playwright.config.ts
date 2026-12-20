@@ -7,7 +7,6 @@ export default defineConfig({
   testDir: "e2e",
   testMatch: "**/*.spec.ts",
   globalSetup: "./e2e/global-setup.ts",
-  // The tests share one database and reset it before each test.
   workers: 1,
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),

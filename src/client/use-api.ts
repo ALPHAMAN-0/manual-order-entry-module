@@ -9,11 +9,6 @@ interface Settled<T> {
   error: string | null;
 }
 
-/**
- * Loads a GET endpoint and loads it again when the path changes or reload() is called.
- * Older requests are cancelled, and the last data stays available while new data loads.
- * Pass null to load nothing, and a delay in milliseconds to wait while the user types.
- */
 export function useApi<T>(path: string | null, delay = 0) {
   const [version, setVersion] = useState(0);
   const [settled, setSettled] = useState<Settled<T> | null>(null);

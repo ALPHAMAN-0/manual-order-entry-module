@@ -21,10 +21,6 @@ const COLUMNS = [
   { label: "Due (BDT)", className: "text-right" },
 ] as const;
 
-/**
- * A table on wide screens, and one card per order on small screens.
- * The roles are written out because changing "display" can remove table semantics.
- */
 export function OrderTable({ orders }: { orders: OrderSummary[] }) {
   return (
     <table role="table" className="block w-full text-sm lg:table">

@@ -4,7 +4,6 @@ import type { PaymentStatus } from "./types";
 interface SettlementInput {
   status: PaymentStatus;
   totalPaisa: number;
-  /** Required for a partial payment. For the other modes it is optional, but must match. */
   paidPaisa?: number;
 }
 
@@ -12,10 +11,6 @@ export type Settlement =
   | { ok: true; paidPaisa: number; duePaisa: number }
   | { ok: false; message: string };
 
-/**
- * The payment rules, used by both the order form and the API:
- * PAID: paid = total. PARTIAL: 0 < paid < total. DUE: paid = 0.
- */
 export function settlePayment({ status, totalPaisa, paidPaisa }: SettlementInput): Settlement {
   const total = formatBDT(fromPaisa(totalPaisa));
 

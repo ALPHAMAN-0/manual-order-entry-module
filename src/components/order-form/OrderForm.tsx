@@ -44,7 +44,6 @@ export function OrderForm() {
       setSaveError(errorMessage(error));
     } finally {
       setIsSaving(false);
-      // Stock changed, either through this order or through someone else's.
       products.reload();
     }
   }

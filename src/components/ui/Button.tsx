@@ -9,7 +9,6 @@ interface ButtonProps extends ComponentProps<"button"> {
   variant?: keyof typeof VARIANTS;
 }
 
-/** For a submit button, use aria-disabled while saving: "disabled" would drop keyboard focus. */
 export function Button({
   variant = "secondary",
   type = "button",

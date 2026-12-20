@@ -15,7 +15,6 @@ function failure(status: number, error: ApiErrorBody): NextResponse {
   return NextResponse.json({ error }, { status });
 }
 
-/** Runs a route handler and turns anything it throws into a JSON error response. */
 export async function handle(run: () => Promise<NextResponse>): Promise<NextResponse> {
   try {
     return await run();
@@ -31,7 +30,6 @@ export async function handle(run: () => Promise<NextResponse>): Promise<NextResp
   }
 }
 
-/** Checks the input against the schema, or throws a 400 with one message per field. */
 function validate<Schema extends z.ZodType>(schema: Schema, input: unknown): z.output<Schema> {
   const result = schema.safeParse(input);
   if (result.success) return result.data;

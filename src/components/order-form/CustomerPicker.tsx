@@ -12,7 +12,6 @@ interface CustomerPickerProps {
 }
 
 export function CustomerPicker({ customer, onSelect }: CustomerPickerProps) {
-  // Keeps keyboard focus in this section when the search box and the card swap places.
   const [hasInteracted, setHasInteracted] = useState(false);
 
   function select(next: Customer | null): void {
@@ -54,7 +53,6 @@ function CustomerSearch({ autoFocus, onSelect }: CustomerSearchProps) {
   const path = isOpen ? `/api/customers?search=${encodeURIComponent(text)}` : null;
   const { data, error, isLoading, reload } = useApi<Customer[]>(path, 200);
 
-  // After an error, the older results no longer match the search text.
   const customers = error ? [] : (data ?? []);
   const activeCustomer = isOpen ? customers[activeIndex] : undefined;
 
@@ -77,7 +75,6 @@ function CustomerSearch({ autoFocus, onSelect }: CustomerSearchProps) {
         break;
       }
       case "Enter":
-        // Enter chooses a customer here. It must not submit the order.
         event.preventDefault();
         if (activeCustomer && !isLoading) onSelect(activeCustomer);
         break;
@@ -115,7 +112,6 @@ function CustomerSearch({ autoFocus, onSelect }: CustomerSearchProps) {
         onKeyDown={handleKeyDown}
       />
       {isOpen ? (
-        // Keeping the mouse press from moving focus lets the click reach the option.
         <div
           onMouseDown={(event) => event.preventDefault()}
           className="absolute inset-x-0 top-full z-10 mt-1 max-h-72 overflow-y-auto rounded-md border border-line bg-white py-1 text-sm shadow-lg"

@@ -6,11 +6,9 @@ import type { Customer, PaymentMethod, PaymentStatus, Product } from "./types";
 export interface DraftLine {
   key: string;
   productId: number | null;
-  /** Kept as typed, so the field can be empty while the user edits it. */
   quantity: string;
 }
 
-/** Everything the user has entered in the order form. */
 export interface OrderDraft {
   customer: Customer | null;
   lines: DraftLine[];
@@ -74,7 +72,6 @@ export function draftReducer(draft: OrderDraft, action: DraftAction): OrderDraft
 export interface EvaluatedLine {
   key: string;
   product: Product | null;
-  /** Null when the typed quantity is not a positive whole number. */
   quantity: number | null;
   subtotal: number;
   error: string | null;
@@ -87,9 +84,7 @@ export interface EvaluatedDraft {
   paid: number;
   due: number;
   paymentError: string | null;
-  /** What the user still has to fix before the order can be saved. */
   problems: string[];
-  /** The request body, or null while the form is incomplete or invalid. */
   payload: CreateOrderInput | null;
 }
 
@@ -119,7 +114,6 @@ function evaluateLine(line: DraftLine, products: Product[]): EvaluatedLine {
   return { key: line.key, product, quantity, subtotal: fromPaisa(subtotalPaisa), error };
 }
 
-/** Works out subtotals, totals, settlement and errors from what the user has typed. */
 export function evaluateDraft(draft: OrderDraft, products: Product[]): EvaluatedDraft {
   const lines = draft.lines.map((line) => evaluateLine(line, products));
   const totalPaisa = lines.reduce((sum, line) => sum + toPaisa(line.subtotal), 0);
@@ -149,7 +143,6 @@ export function evaluateDraft(draft: OrderDraft, products: Product[]): Evaluated
       const problem = line.product ? line.error : "Choose a product.";
       return problem ? [`Line ${index + 1}: ${problem}`] : [];
     }),
-    // Without a total there is nothing to compare the paid amount with yet.
     ...(settlement.ok || totalPaisa === 0 ? [] : [settlement.message]),
   ];
 

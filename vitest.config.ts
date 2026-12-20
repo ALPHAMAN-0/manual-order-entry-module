@@ -8,7 +8,6 @@ export default defineConfig({
     env: { DATABASE_URL: databaseUrlFor("test") },
     include: ["tests/**/*.test.ts"],
     globalSetup: ["tests/global-setup.ts"],
-    // The integration tests share one database, so files run one after another.
     fileParallelism: false,
     coverage: {
       provider: "v8",

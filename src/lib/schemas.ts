@@ -3,7 +3,7 @@ import { hasAtMostTwoDecimals } from "./money";
 import { normalizePhone } from "./phone";
 import { PAYMENT_METHODS, PAYMENT_STATUSES } from "./types";
 
-const MAX_INTEGER = 2_147_483_647; // largest value of a PostgreSQL INTEGER
+const MAX_INTEGER = 2_147_483_647;
 const MAX_LINES = 100;
 
 const hasNoNullByte = (text: string) => !text.includes("\0");

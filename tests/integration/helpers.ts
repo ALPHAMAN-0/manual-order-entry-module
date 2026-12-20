@@ -11,7 +11,6 @@ function testDatabaseUrl(): string {
   return url;
 }
 
-/** Every test starts from the same seeded database. */
 export function resetDatabaseBeforeEach(): void {
   beforeEach(() => withClient(testDatabaseUrl(), resetData));
   afterAll(() => getPool().end());

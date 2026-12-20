@@ -1,6 +1,5 @@
 import type { ApiErrorBody, PageMeta } from "@/lib/types";
 
-/** An error response from the API, with the details the server sent. */
 export class ApiError extends Error {
   constructor(readonly body: ApiErrorBody) {
     super(body.message);

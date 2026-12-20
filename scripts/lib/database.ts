@@ -3,7 +3,6 @@ import path from "node:path";
 import { Client } from "pg";
 
 const MIGRATIONS_DIR = path.join(process.cwd(), "db", "migrations");
-// Any fixed number works: it stops two migration runs from overlapping.
 const MIGRATION_LOCK_ID = 72_001;
 
 export async function withClient<T>(
@@ -19,7 +18,6 @@ export async function withClient<T>(
   }
 }
 
-/** Applies every migration that has not run yet, each in its own transaction. */
 export async function migrate(client: Client): Promise<string[]> {
   await client.query("SELECT pg_advisory_lock($1)", [MIGRATION_LOCK_ID]);
   try {
@@ -42,7 +40,6 @@ export async function migrate(client: Client): Promise<string[]> {
         await client.query("INSERT INTO schema_migrations (name) VALUES ($1)", [file]);
         await client.query("COMMIT");
       } catch (error) {
-        // Report the migration error, even if the connection is gone and ROLLBACK fails too.
         await client.query("ROLLBACK").catch(() => undefined);
         throw error;
       }
@@ -66,7 +63,6 @@ const SAMPLE_CUSTOMERS = [
   { name: "Nusrat Jahan", phone: "01811000002", address: "Flat 4B, Agrabad C/A, Chattogram" },
 ] as const;
 
-/** Adds the sample rows. Rows that already exist are left alone, so stock is not reset. */
 export async function seed(client: Client): Promise<{ products: number; customers: number }> {
   let products = 0;
   let customers = 0;
@@ -89,7 +85,6 @@ export async function seed(client: Client): Promise<{ products: number; customer
   return { products, customers };
 }
 
-/** Empties every table and puts the sample rows back. Only used on throwaway data. */
 export async function resetData(client: Client): Promise<void> {
   await client.query(
     "TRUNCATE order_items, orders, customers, products RESTART IDENTITY CASCADE",
@@ -98,7 +93,6 @@ export async function resetData(client: Client): Promise<void> {
   await seed(client);
 }
 
-/** Creates the database named in the URL when the server does not have it yet. */
 export async function ensureDatabase(connectionString: string): Promise<void> {
   const url = new URL(connectionString);
   const name = decodeURIComponent(url.pathname.slice(1));

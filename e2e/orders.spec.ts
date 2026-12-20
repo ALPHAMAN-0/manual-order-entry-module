@@ -24,7 +24,6 @@ test("creates a multi-line partial order, deducts stock and lists it", async ({ 
   await page.getByRole("button", { name: "Save order" }).click();
   await expect(page.getByRole("status")).toContainText("#ORD-1001");
 
-  // The form is empty again and shows the stock that is left.
   await fillLine(page, 1, "Wireless Mouse", 1);
   await expect(line(page, 1).getByTestId("available-stock")).toHaveText("8");
 
@@ -53,7 +52,6 @@ test("creating a customer in the dialog selects them and keeps the rest of the f
   await page.getByRole("button", { name: "+ Create New Customer" }).click();
   const dialog = page.getByRole("dialog", { name: "Create new customer" });
 
-  // A phone number that is already used keeps the dialog open and explains why.
   await dialog.getByLabel("Name").fill("Karim Ahmed");
   await dialog.getByLabel("Phone number").fill("+880 1711-000001");
   await dialog.getByLabel("Delivery address").fill("Sector 7, Uttara, Dhaka");

@@ -17,15 +17,12 @@ export interface Product {
   id: number;
   sku: string;
   title: string;
-  /** Price in BDT. */
   unitPrice: number;
   stock: number;
 }
 
-/** One row of the order list. All amounts are in BDT. */
 export interface OrderSummary {
   id: number;
-  /** Display form of the order ID, e.g. "#ORD-1001". */
   orderCode: string;
   source: OrderSource;
   customer: Pick<Customer, "id" | "name" | "phone">;
@@ -37,7 +34,6 @@ export interface OrderSummary {
   dueAmount: number;
   paymentStatus: PaymentStatus;
   paymentMethod: PaymentMethod;
-  /** ISO 8601 date and time. */
   createdAt: string;
 }
 
@@ -67,7 +63,6 @@ export type ErrorCode =
 export interface ApiErrorBody {
   code: ErrorCode;
   message: string;
-  /** Validation messages by field name. */
   fields?: Record<string, string>;
   shortages?: StockShortage[];
 }

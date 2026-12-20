@@ -43,15 +43,11 @@ interface OrderSummaryRow {
   customer_phone: string;
   primary_item: string;
   line_count: number;
-  total_quantity: string; // SUM returns BIGINT, which pg gives as text
+  total_quantity: string;
 }
 
 const toNumeric = (paisa: number): string => fromPaisa(paisa).toFixed(2);
 
-/**
- * Saves an order and deducts its stock in one transaction.
- * Prices always come from the database, never from the request.
- */
 export async function createOrder(input: CreateOrderInput): Promise<OrderSummary> {
   return withTransaction(async (client) => {
     await assertCustomerExists(client, input.customerId);
@@ -97,19 +93,15 @@ async function assertCustomerExists(client: PoolClient, customerId: number): Pro
   if (!rowCount) throw new AppError(404, "CUSTOMER_NOT_FOUND", "This customer does not exist.");
 }
 
-/** Locks the ordered products, checks their stock and works out each line subtotal. */
 async function lockAndPriceLines(
   client: PoolClient,
   items: CreateOrderInput["items"],
 ): Promise<OrderLine[]> {
-  // The same product on two lines counts as one line with the quantities added up.
   const quantities = new Map<number, number>();
   for (const { productId, quantity } of items) {
     quantities.set(productId, (quantities.get(productId) ?? 0) + quantity);
   }
 
-  // FOR UPDATE makes other orders for these products wait, so the stock read here is
-  // still correct when it is deducted. The fixed order by id prevents deadlocks.
   const { rows } = await client.query<LockedProductRow>(
     `SELECT id, sku, title, unit_price, stock
        FROM products
@@ -227,7 +219,6 @@ export async function listOrders(
 ): Promise<{ orders: OrderSummary[]; total: number }> {
   const digits = phoneDigits(input.search);
   const filterValues = [
-    // Order IDs are shown as "#ORD-1001" but stored without the "#".
     containsPattern(input.search.replace(/^#/, "")),
     containsPattern(input.search),
     digits && containsPattern(digits),

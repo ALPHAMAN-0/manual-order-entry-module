@@ -5,7 +5,7 @@ interface ProductRow {
   id: number;
   sku: string;
   title: string;
-  unit_price: string; // pg returns NUMERIC as text
+  unit_price: string;
   stock: number;
 }
 

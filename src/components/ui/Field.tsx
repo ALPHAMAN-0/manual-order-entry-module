@@ -13,7 +13,6 @@ interface FieldProps {
   label: string;
   error?: string | null;
   labelClassName?: string;
-  /** Receives the ids that connect the control to its label and error message. */
   children: (control: ControlProps) => ReactNode;
 }
 

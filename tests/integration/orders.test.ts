@@ -4,11 +4,10 @@ import { get, post, query, stockOf, resetDatabaseBeforeEach } from "./helpers";
 
 resetDatabaseBeforeEach();
 
-// Ids are predictable because every test starts from a freshly seeded database.
-const MOUSE = 1; // 850.00, 10 in stock
-const KEYBOARD = 2; // 4500.00, 5 in stock
-const MONITOR = 3; // 28500.00, 2 in stock
-const HUB = 4; // 2250.50, 25 in stock
+const MOUSE = 1;
+const KEYBOARD = 2;
+const MONITOR = 3;
+const HUB = 4;
 const RAHIM = 1;
 const NUSRAT = 2;
 

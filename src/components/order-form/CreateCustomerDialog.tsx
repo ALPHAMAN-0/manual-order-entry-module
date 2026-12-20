@@ -14,10 +14,6 @@ interface CreateCustomerDialogProps {
 
 const EMPTY = { name: "", phone: "", address: "" };
 
-/**
- * Has its own state and its own <form>, and must be rendered outside the order form.
- * Nothing in here can change or submit the order.
- */
 export function CreateCustomerDialog({ onCreated, onClose }: CreateCustomerDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -57,7 +53,6 @@ export function CreateCustomerDialog({ onCreated, onClose }: CreateCustomerDialo
       ref={dialogRef}
       aria-labelledby={titleId}
       onCancel={(event) => {
-        // Escape cannot undo a save that has already been sent.
         if (isSaving) event.preventDefault();
       }}
       onClose={onClose}

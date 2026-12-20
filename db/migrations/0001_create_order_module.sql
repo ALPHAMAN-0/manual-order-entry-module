@@ -1,7 +1,3 @@
--- Customers, products, orders and order lines for the manual order entry module.
--- The payment rules and "stock never goes below zero" are also enforced here, so
--- no code path can store an order that breaks them.
-
 CREATE TYPE payment_status AS ENUM ('PAID', 'PARTIAL', 'DUE');
 CREATE TYPE payment_method AS ENUM ('CASH', 'BKASH', 'NAGAD', 'BANK_TRANSFER', 'POS_CARD');
 CREATE TYPE order_source AS ENUM ('ADMIN_MANUAL');
@@ -48,8 +44,6 @@ CREATE TABLE orders (
 
 ALTER SEQUENCE order_code_seq OWNED BY orders.order_code;
 
--- Title, SKU and price are copied from the product, so old orders do not change
--- when a product is renamed or repriced.
 CREATE TABLE order_items (
   id            INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   order_id      INTEGER        NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
