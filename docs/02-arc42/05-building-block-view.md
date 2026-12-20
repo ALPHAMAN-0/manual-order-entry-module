@@ -37,7 +37,7 @@ Diagram: [C4 Level 3, Web App](../03-c4-model/03-component.md#web-app)
 | Order List | The order list page | `src/components/order-list/` |
 | Order Draft | Form state, totals and error messages | `src/lib/order-draft.ts` |
 | API Client | Requests with loading, error and reload | `src/client/` |
-| UI parts | Button, field, panel, error message | `src/components/ui/` |
+| UI parts | Button, field, panel, error message, skeleton | `src/components/ui/` |
 
 ## Important interfaces
 

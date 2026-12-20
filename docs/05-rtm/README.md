@@ -42,7 +42,7 @@ FR-19 was added during the work. Traced on 2026-12-20 against commit `3472c80`.
 | NFR-04 | Database queries are safe from injection | `docs/05-rtm/requirements.md` | [§8](../02-arc42/08-crosscutting-concepts.md#security-measures) | `src/server/`, `src/lib/search.ts` | `tests/integration/customers.test.ts`, `tests/unit/search.test.ts` | Implemented |
 | NFR-05 | Strict TypeScript without `any` | `docs/05-rtm/requirements.md` | [§2](../02-arc42/02-architecture-constraints.md#conventions) | `tsconfig.json`, `eslint.config.mjs`, `src/lib/types.ts` | None (no automated test) | Implemented |
 | NFR-06 | The pages fit a phone screen | `docs/05-rtm/requirements.md` | [§10](../02-arc42/10-quality-requirements.md) | `src/components/` | `e2e/orders.spec.ts` | Implemented |
-| NFR-07 | The pages show loading and error states | `docs/05-rtm/requirements.md` | [§8](../02-arc42/08-crosscutting-concepts.md#loading-and-error-states) | `src/client/use-api.ts`, `src/components/ui/ErrorAlert.tsx` | `e2e/orders.spec.ts` | Implemented |
+| NFR-07 | The pages show loading and error states | `docs/05-rtm/requirements.md` | [§8](../02-arc42/08-crosscutting-concepts.md#loading-and-error-states) | `src/client/use-api.ts`, `src/components/ui/ErrorAlert.tsx`, `src/components/ui/Skeleton.tsx` | `e2e/orders.spec.ts`, `e2e/loading.spec.ts` | Implemented |
 | NFR-08 | No secrets and no `node_modules` in the repository | `docs/05-rtm/requirements.md` | [§7](../02-arc42/07-deployment-view.md#configuration) | `.gitignore`, `.env.example` | None (no automated test) | Implemented |
 | NFR-09 | The README explains setup, schema and API | `docs/05-rtm/requirements.md` | [§7](../02-arc42/07-deployment-view.md#build-and-run) | `README.md` | None (no automated test) | Implemented |
 
@@ -59,5 +59,5 @@ FR-19 was added during the work. Traced on 2026-12-20 against commit `3472c80`.
 - **No automated test:** NFR-01, NFR-05, NFR-08 and NFR-09. Lint and type checks cover most of
   NFR-05.
 - **Tested in part:** the remove button (FR-04) and the page buttons (FR-19) are tested below the
-  interface, not in a browser. Loading messages (NFR-07) have no test of their own.
+  interface, not in a browser.
 - **Not in the brief and not done:** see [arc42 §11](../02-arc42/11-risks-and-technical-debt.md).

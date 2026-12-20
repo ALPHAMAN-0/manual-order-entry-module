@@ -3,7 +3,7 @@
 The main parts inside the two containers that hold the application code.
 
 No component diagram for the Database: its tables are in [Level 4](04-code.md). No component
-diagram for the Database Scripts: they are three short files that share `scripts/lib/`.
+diagram for the Database Scripts: they are four short files that share `scripts/lib/`.
 
 ## API Server
 

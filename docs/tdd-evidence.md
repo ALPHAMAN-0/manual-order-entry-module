@@ -23,6 +23,13 @@ There was no separate plan file: the user journeys come from the
 | Order form and order list in the browser | Commit `f5c0af3`, see the note below | Commit `2b63bcd`: `npx playwright test`, 7 of 7 tests passed |
 | Customer picker, focus and dialog fixes after a code review | Commit `337a65f`: `npx playwright test customer-picker`, 4 of 4 new tests failed, each on its own assertion | Commit `c593c7a`: `npx playwright test`, 11 of 11 tests passed |
 | Timeouts behind a connection pooler, safe database scripts | Commit `453727c`: 7 of 8 new tests failed. The scripts' two functions did not exist, and the connection still sent its timeouts | Commit `02309e5`: 124 of 124 tests passed |
+| Skeletons, order form and order list fixes | Commit `6280ad0`: 7 of 7 new browser tests and 3 new unit tests failed, each on its own assertion | Commit `a7e9ff9`: `npx playwright test`, 18 of 18 tests passed |
+| Demo data, database certificate check | Commit `6280ad0`: both new test files failed, because the modules did not exist yet | Commits `8f39aca` and `67d100c`: 138 of 138 tests passed |
+
+While the demo data was being written, its date test failed once more: the start time lost its
+microseconds in JavaScript, so a demo order could be dated before an existing one. The time now stays
+in PostgreSQL. One new browser test had to be corrected as well, because Playwright does not click a
+button that is marked as disabled.
 
 **Note on the browser tests.** The first run failed only because Playwright's Chromium was not
 installed, so it proved nothing. The check was repeated later on a separate copy of commit
@@ -53,14 +60,21 @@ browser test failing on its own.
 | 17 | Keyboard focus stays on "Save order" when saving fails | `e2e/customer-picker.spec.ts` | browser | PASS |
 | 18 | Database timeouts apply in every transaction, also behind a connection pooler | `tests/integration/db.test.ts` | integration | PASS |
 | 19 | Migrations use the direct connection, and remote databases are recognised | `tests/unit/env.test.ts` | unit | PASS |
+| 20 | Skeletons show until the data arrives, and fit a phone screen | `e2e/loading.spec.ts` | browser | PASS |
+| 21 | Clearing a search never claims that there are no orders | `e2e/loading.spec.ts` | browser | PASS |
+| 22 | The form cannot be changed while the order is being saved | `e2e/orders.spec.ts` | browser | PASS |
+| 23 | The order summary stays on screen in a long order | `e2e/orders.spec.ts` | browser | PASS |
+| 24 | An amount that is not a plain number gets its own message | `tests/unit/order-draft.test.ts` | unit | PASS |
+| 25 | Demo data leaves existing rows alone and is added only once | `tests/integration/demo-data.test.ts` | integration | PASS |
+| 26 | The certificate of a remote database is checked | `tests/unit/database-url.test.ts` | unit | PASS |
 
 ## Coverage and known gaps
 
-`npm run test:coverage`, measured with all 124 unit and API tests:
+`npm run test:coverage`, measured with all 138 unit and API tests:
 
 | Statements | Branches | Functions | Lines |
 |------------|----------|-----------|-------|
-| 96.2% | 94.11% | 98.68% | 97.23% |
+| 96.29% | 94.32% | 98.71% | 97.29% |
 
 These numbers cover `src/lib`, `src/server` and `src/app/api` only. The React components are
 checked by the browser tests and are not part of the numbers. Untested parts are listed under

@@ -80,6 +80,7 @@ flowchart TB
 | Web browser | Deployment node | Any modern browser | Runs the Web App |
 | Node.js process | Deployment node | `next dev` or `next start` | Serves the pages and the API Server |
 | Docker Compose service `db` | Deployment node | `postgres:17-alpine` | Runs the Database, reachable only from this machine |
+| Docker Compose service `app` | Deployment node | `node:24-alpine` | Optional. Serves the pages and the API Server instead of the Node.js process |
 
 ## Relationships
 
@@ -88,4 +89,4 @@ flowchart TB
 | Web App | API Server | Loads and saves data | JSON over HTTP |
 | API Server | Database | Connects with `DATABASE_URL` | TCP |
 
-**Evidence:** `vercel.json`, `src/server/db.ts`, `docker-compose.yml`, `package.json`, `.env.example`
+**Evidence:** `vercel.json`, `src/server/db.ts`, `Dockerfile`, `docker-compose.yml`, `package.json`, `.env.example`

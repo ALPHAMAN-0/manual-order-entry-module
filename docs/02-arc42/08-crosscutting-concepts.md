@@ -12,7 +12,10 @@ change when a product does.
 
 `withTransaction` in `src/server/db.ts` commits when its callback returns and rolls back when it
 throws. Creating an order is the only operation that needs it. The pool has at most 10 connections,
-a 5 second lock timeout and a 15 second statement timeout. Migrations run once each, in file name
+a 5 second lock timeout and a 15 second statement timeout. The timeouts are set with `SET LOCAL`
+inside each transaction, because connection poolers ignore them when connecting. The pool is kept on
+`globalThis`, so a reload in development does not open new connections. A connection that cannot even
+roll back is closed instead of going back to the pool. Migrations run once each, in file name
 order, and an advisory lock stops two runs from overlapping (`scripts/lib/database.ts`).
 
 ## Input validation
@@ -42,19 +45,27 @@ Amounts are calculated in whole paisa and stored as `NUMERIC`. See
 ## Security measures
 
 All values are passed as query parameters, and search text is escaped for `LIKE`. Prices and totals
-from the browser are never used. `.env` files are ignored by Git. There is no login
+from the browser are never used. `withVerifiedTls` in `src/lib/database-url.ts` makes sure that the
+certificate of a remote database is checked. `.env` files are ignored by Git. There is no login
 ([§11](11-risks-and-technical-debt.md)).
 
 ## Form state
 
 The order form keeps its state in one reducer (`src/lib/order-draft.ts`). Totals and errors are
-calculated from that state and never stored. The customer dialog has its own state and its own
+calculated from that state and never stored. While an order is being saved, the form ignores
+changes, because it is emptied afterwards. The save button is marked with `aria-disabled` instead of
+`disabled`, so it keeps the keyboard focus. The customer dialog has its own state and its own
 `<form>`, so opening, saving or closing it cannot reset the order.
 
 ## Loading and error states
 
 `useApi` in `src/client/use-api.ts` gives every screen the same loading, error and "Try again"
-behaviour. It cancels older requests, so a slow answer cannot replace a newer one.
+behaviour. It cancels older requests, so a slow answer cannot replace a newer one. Requests wait
+200 ms only while someone is typing.
+
+The first load shows a skeleton with the same layout as the content, so nothing jumps when the data
+arrives. Screen readers get a short text instead, and the animation stops when the system asks for
+reduced motion. Later loads keep the old rows visible and dim them.
 
 ## Testing approach
 

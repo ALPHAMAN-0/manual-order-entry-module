@@ -14,6 +14,19 @@ Built with Next.js 16, React 19, TypeScript and PostgreSQL.
 
 [More screenshots](#screenshots) · [Full documentation](docs/README.md)
 
+## Run it with Docker
+
+Docker is all you need. This starts PostgreSQL, creates the tables, adds the sample and demo data, and starts the app:
+
+```bash
+git clone https://github.com/ALPHAMAN-0/manual-order-entry-module.git
+cd manual-order-entry-module
+cp .env.example .env
+docker compose up -d --build
+```
+
+Open <http://localhost:3000>. If that port is taken, set `APP_PORT` in `.env`. `docker compose down` stops everything and keeps the data.
+
 ## Run it locally
 
 You need Node.js 22.12 or newer (an even-numbered release) and Docker. To use your own PostgreSQL instead of Docker, skip step 3 and set `DATABASE_URL` in `.env`.
@@ -33,6 +46,7 @@ npm run db:up
 # 4. Create the tables, then add the sample data
 npm run db:migrate
 npm run db:seed
+npm run db:seed:demo   # optional: more products, customers and 32 orders
 
 # 5. Start the app
 npm run dev
@@ -47,6 +61,7 @@ Open <http://localhost:3000> for the order form and <http://localhost:3000/order
 | `DATABASE_URL` | PostgreSQL connection string for the app, migrations and seed |
 | `DATABASE_URL_UNPOOLED` | Optional. A direct connection for migrations and seed, needed when `DATABASE_URL` goes through a connection pooler, as on Neon. |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` | Settings for the Docker database. Keep them in line with `DATABASE_URL`. |
+| `APP_PORT` | Optional. Port of the app when it runs in Docker, 3000 by default. |
 
 `.env` is git-ignored. The password in `.env.example` is a placeholder for local use only.
 
@@ -58,6 +73,8 @@ Open <http://localhost:3000> for the order form and <http://localhost:3000/order
 | `npm run build`, then `npm start` | Build and run the production version |
 | `npm run db:migrate` | Apply new migrations. Safe to repeat. |
 | `npm run db:seed` | Add 5 products and 2 customers. Safe to repeat: existing rows and stock stay as they are. |
+| `npm run db:seed:demo` | Add 10 more products, 8 customers and 32 orders, so the lists have something to show. Never changes existing rows, and does nothing the second time. |
+| `npm run docker:up` | Build and start the app and its database in Docker |
 | `npm run db:reset` | **Delete all data** and restore the sample data. Only runs on a local database. |
 | `npm test` | Unit and API tests |
 | `npm run test:coverage` | The same tests with a coverage report |
