@@ -1,8 +1,8 @@
 import { seed, withClient } from "./lib/database";
-import { requireDatabaseUrl } from "./lib/env";
+import { adminDatabaseUrl } from "./lib/env";
 
 async function main(): Promise<void> {
-  const added = await withClient(requireDatabaseUrl(), seed);
+  const added = await withClient(adminDatabaseUrl(), seed);
   console.log(`Seed done: ${added.products} products and ${added.customers} customers added.`);
 }
 

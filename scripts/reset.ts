@@ -1,11 +1,12 @@
 import { migrate, resetData, withClient } from "./lib/database";
-import { requireDatabaseUrl } from "./lib/env";
+import { adminDatabaseUrl, isLocalDatabase } from "./lib/env";
 
 async function main(): Promise<void> {
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("db:reset deletes all data and is blocked when NODE_ENV=production.");
+  const url = adminDatabaseUrl();
+  if (!isLocalDatabase(url)) {
+    throw new Error("db:reset deletes all data, so it only runs on a database on this computer.");
   }
-  await withClient(requireDatabaseUrl(), async (client) => {
+  await withClient(url, async (client) => {
     await migrate(client);
     await resetData(client);
   });

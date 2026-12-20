@@ -15,9 +15,9 @@ export function getPool(): Pool {
       connectionString,
       max: 10,
       connectionTimeoutMillis: 5_000,
-      // A stuck transaction must not block every later order for the same product.
-      lock_timeout: 5_000,
-      statement_timeout: 15_000,
+      // Checked by the client. Server-side limits are set per transaction below, because
+      // connection poolers ignore or refuse them here. Neon ignores them without an error.
+      query_timeout: 20_000,
     });
     // Without a listener, an idle connection that drops would stop the process.
     pool.on("error", (error) => console.error("Idle database connection failed:", error));
@@ -26,12 +26,16 @@ export function getPool(): Pool {
   return globalForDb.orderModulePool;
 }
 
+// A stuck transaction must not block every later order for the same product.
+// SET LOCAL ends with the transaction, so it is safe behind a connection pooler.
+const BEGIN = "BEGIN; SET LOCAL lock_timeout = '5s'; SET LOCAL statement_timeout = '15s'";
+
 /** Runs the callback in one transaction: commits when it returns, rolls back when it throws. */
 export async function withTransaction<T>(run: (client: PoolClient) => Promise<T>): Promise<T> {
   const client = await getPool().connect();
   let brokenConnection: Error | undefined;
   try {
-    await client.query("BEGIN");
+    await client.query(BEGIN);
     const result = await run(client);
     await client.query("COMMIT");
     return result;

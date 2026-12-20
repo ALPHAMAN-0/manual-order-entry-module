@@ -1,8 +1,8 @@
 import { migrate, withClient } from "./lib/database";
-import { requireDatabaseUrl } from "./lib/env";
+import { adminDatabaseUrl } from "./lib/env";
 
 async function main(): Promise<void> {
-  const applied = await withClient(requireDatabaseUrl(), migrate);
+  const applied = await withClient(adminDatabaseUrl(), migrate);
   console.log(applied.length ? `Applied: ${applied.join(", ")}` : "Database is already up to date.");
 }
 

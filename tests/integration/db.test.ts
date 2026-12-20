@@ -14,7 +14,7 @@ describe("database timeouts", () => {
     expect(timeouts).toEqual({ lock_timeout: "5s", statement_timeout: "15s" });
   });
 
-  it("are not sent when connecting, because connection poolers such as Neon's reject that", async () => {
+  it("are not sent when connecting, because connection poolers ignore or refuse them there", async () => {
     const { rows } = await getPool().query<{ lock_timeout: string }>("SHOW lock_timeout");
     expect(rows).toEqual([{ lock_timeout: "0" }]);
   });

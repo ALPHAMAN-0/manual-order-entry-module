@@ -14,6 +14,19 @@ export function requireDatabaseUrl(): string {
   return url;
 }
 
+/**
+ * The connection for migrations, seed and reset. Hosts with a connection pooler give a second,
+ * direct URL: migrations hold a lock for a whole session, which a pooler does not support.
+ */
+export function adminDatabaseUrl(): string {
+  loadEnv();
+  return process.env.DATABASE_URL_UNPOOLED || requireDatabaseUrl();
+}
+
+export function isLocalDatabase(url: string): boolean {
+  return ["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname);
+}
+
 /** Same server and user, but a separate database, e.g. orders_dev -> orders_dev_test. */
 export function databaseUrlFor(purpose: "test" | "e2e"): string {
   const url = new URL(requireDatabaseUrl());
