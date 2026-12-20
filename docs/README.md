@@ -33,4 +33,5 @@ PostgreSQL.
 
 | Generated | Commit | Scope |
 |-----------|--------|-------|
+| 2026-12-20 | `fa5555a` | Hosting on Vercel, Render and Neon |
 | 2026-12-20 | `3472c80` | Whole repository |

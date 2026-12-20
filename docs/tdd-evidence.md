@@ -22,6 +22,7 @@ There was no separate plan file: the user journeys come from the
 | List of missing fields in the form | The new `problems` test failed: expected a list, got `undefined` | Commit `567e71b`: 116 of 116 tests passed |
 | Order form and order list in the browser | Commit `f5c0af3`, see the note below | Commit `2b63bcd`: `npx playwright test`, 7 of 7 tests passed |
 | Customer picker, focus and dialog fixes after a code review | Commit `337a65f`: `npx playwright test customer-picker`, 4 of 4 new tests failed, each on its own assertion | Commit `c593c7a`: `npx playwright test`, 11 of 11 tests passed |
+| Timeouts behind a connection pooler, safe database scripts | Commit `453727c`: 7 of 8 new tests failed. The scripts' two functions did not exist, and the connection still sent its timeouts | Commit `02309e5`: 124 of 124 tests passed |
 
 **Note on the browser tests.** The first run failed only because Playwright's Chromium was not
 installed, so it proved nothing. The check was repeated later on a separate copy of commit
@@ -50,14 +51,16 @@ browser test failing on its own.
 | 15 | A failed customer search leaves no outdated results to choose from | `e2e/customer-picker.spec.ts` | browser | PASS |
 | 16 | The arrow keys keep the highlighted customer visible | `e2e/customer-picker.spec.ts` | browser | PASS |
 | 17 | Keyboard focus stays on "Save order" when saving fails | `e2e/customer-picker.spec.ts` | browser | PASS |
+| 18 | Database timeouts apply in every transaction, also behind a connection pooler | `tests/integration/db.test.ts` | integration | PASS |
+| 19 | Migrations use the direct connection, and remote databases are recognised | `tests/unit/env.test.ts` | unit | PASS |
 
 ## Coverage and known gaps
 
-`npm run test:coverage`, measured with all 116 unit and API tests:
+`npm run test:coverage`, measured with all 124 unit and API tests:
 
 | Statements | Branches | Functions | Lines |
 |------------|----------|-----------|-------|
-| 96.18% | 94.11% | 98.68% | 97.22% |
+| 96.2% | 94.11% | 98.68% | 97.23% |
 
 These numbers cover `src/lib`, `src/server` and `src/app/api` only. The React components are
 checked by the browser tests and are not part of the numbers. Untested parts are listed under

@@ -11,5 +11,6 @@ The decisions that shape Order Desk, each with its options and trade-offs.
 | [0005](../04-adr/0005-calculate-money-in-paisa.md) | Calculate money in whole paisa and store NUMERIC | accepted | 2026-12-20 |
 | [0006](../04-adr/0006-share-rules-between-form-and-api.md) | Share the payment rules between the form and the API | accepted | 2026-12-20 |
 | [0007](../04-adr/0007-store-phone-numbers-in-one-format.md) | Store phone numbers in one format | accepted | 2026-12-20 |
+| [0008](../04-adr/0008-host-on-vercel-and-render-with-one-neon-database.md) | Host on Vercel and Render with one Neon database | accepted | 2026-12-20 |
 
 **Evidence:** `docs/04-adr/`

@@ -4,7 +4,9 @@
 
 A small ERP module for entering orders by hand. An admin picks or creates a customer, adds products with live stock checks, records the payment, and saves the order. Saving deducts the stock in the same database transaction. All saved orders are in one searchable list.
 
-Built with Next.js 16, React 19, TypeScript and PostgreSQL 17.
+Built with Next.js 16, React 19, TypeScript and PostgreSQL.
+
+**Live demo:** [on Vercel](https://manual-order-entry-module.vercel.app) or [on Render](https://manual-order-entry-module.onrender.com). Both use the same Neon database, so an order saved on one shows up on the other. On its free plan, Render sleeps after 15 minutes without visitors, and the next visit takes about a minute.
 
 ![Order form with two products and a partial payment](docs/screenshots/03-order-ready.png)
 
@@ -43,6 +45,7 @@ Open <http://localhost:3000> for the order form and <http://localhost:3000/order
 | Name | Used for |
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection string for the app, migrations and seed |
+| `DATABASE_URL_UNPOOLED` | Optional. A direct connection for migrations and seed, needed when `DATABASE_URL` goes through a connection pooler, as on Neon. |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` | Settings for the Docker database. Keep them in line with `DATABASE_URL`. |
 
 `.env` is git-ignored. The password in `.env.example` is a placeholder for local use only.
@@ -55,7 +58,7 @@ Open <http://localhost:3000> for the order form and <http://localhost:3000/order
 | `npm run build`, then `npm start` | Build and run the production version |
 | `npm run db:migrate` | Apply new migrations. Safe to repeat. |
 | `npm run db:seed` | Add 5 products and 2 customers. Safe to repeat: existing rows and stock stay as they are. |
-| `npm run db:reset` | **Delete all data** and restore the sample data |
+| `npm run db:reset` | **Delete all data** and restore the sample data. Only runs on a local database. |
 | `npm test` | Unit and API tests |
 | `npm run test:coverage` | The same tests with a coverage report |
 | `npm run test:e2e` | Browser tests (run `npx playwright install chromium` once first) |
@@ -177,9 +180,20 @@ curl -X POST http://localhost:3000/api/orders \
 
 The reasons and alternatives are in the [decision records](docs/04-adr/README.md).
 
+### Deployment
+
+Vercel functions, the Render service and the Neon database all run in Singapore.
+
+| Host | Settings |
+| --- | --- |
+| Vercel | `vercel.json` sets the region. `DATABASE_URL` comes from the Neon integration. |
+| Render | Build: `npm ci --include=dev && npm run build`. Start: `npm start`. Health check: `/orders`. `DATABASE_URL` is the pooled Neon URL. |
+
+Migrations do not run during a deploy. Apply a new one first, with `DATABASE_URL_UNPOOLED` set to the direct Neon URL: `npm run db:migrate`.
+
 ### Not included
 
-- There is no login, because the brief does not ask for one. Add it before using this outside a local network.
+- There is no login, because the brief does not ask for one. Anyone with the link can use the live demo, so it holds sample data only. Add a login before storing real customers.
 - If the connection drops after an order is saved but before the reply arrives, sending it again creates a second order. An idempotency key would fix this.
 
 ## Screenshots
